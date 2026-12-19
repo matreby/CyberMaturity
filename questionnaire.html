@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111814">
+  <meta name="description" content="Auto-évaluation cyber pour TPE et PME, inspirée du guide ANSSI en 13 questions.">
+  <title>Votre auto-évaluation cyber — Repère</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #111814;
+      --panel: #19221c;
+      --panel-raised: #1d2821;
+      --ink: #edf2ec;
+      --muted: #a0aba3;
+      --line: #2d3a31;
+      --green: #c1ee79;
+      --green-dark: #19321e;
+      --red: #ff9287;
+      --red-bg: #3a2422;
+      --amber: #f0c77b;
+      --amber-bg: #392f1d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: var(--paper); }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 20%, rgba(171, 215, 125, .07), transparent 32%),
+        var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .wrap { width: min(1050px, calc(100% - 48px)); margin-inline: auto; }
+
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 720;
+      letter-spacing: -.045em;
+    }
+
+    .brand-mark {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--green);
+      color: var(--green-dark);
+    }
+
+    .brand-mark svg { width: 17px; height: 17px; }
+
+    .back-home {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .back-home:hover { color: var(--green); }
+
+    main { flex: 1; padding: 45px 0 56px; }
+
+    .intro-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: #b7d893;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .intro-row h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 33px);
+      font-weight: 580;
+      letter-spacing: -.055em;
+    }
+
+    .duration {
+      flex: 0 0 auto;
+      padding-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .progress-block { margin-bottom: 22px; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .progress-track {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: #29352e;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width .25s ease;
+    }
+
+    .question-card, .result-card {
+      border: 1px solid #2d3a31;
+      border-radius: 10px;
+      background: rgba(25, 34, 28, .96);
+      box-shadow: 0 22px 65px rgba(0, 0, 0, .2);
+    }
+
+    .question-card { padding: clamp(24px, 5vw, 48px); }
+
+    .question-index {
+      margin: 0 0 16px;
+      color: #a5c38e;
+      font-family: var(--serif);
+      font-size: 14px;
+    }
+
+    .question-heading-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .question-heading {
+      max-width: 730px;
+      margin: 0;
+      font-size: clamp(23px, 3.2vw, 34px);
+      font-weight: 560;
+      letter-spacing: -.045em;
+      line-height: 1.24;
+    }
+
+    .help-toggle {
+      flex: 0 0 auto;
+      width: 35px;
+      height: 35px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid #536257;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      font-weight: 700;
+      transition: background .2s, border-color .2s;
+    }
+
+    .help-toggle:hover, .help-toggle[aria-expanded="true"] {
+      border-color: var(--green);
+      background: rgba(193, 238, 121, .1);
+    }
+
+    .help-toggle:focus-visible, .option:focus-within, .button:focus-visible, .back-home:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+
+    .help-panel {
+      margin: 20px 0 0;
+      padding: 17px 19px;
+      border: 1px solid #3a4b3d;
+      border-radius: 7px;
+      background: #1e2b22;
+      color: #c8d2c9;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .help-panel[hidden] { display: none; }
+    .help-panel p { margin: 0; }
+    .help-panel p + p { margin-top: 9px; }
+    .help-panel strong { color: var(--green); }
+
+    .answer-form { margin-top: 30px; }
+
+    .answer-form fieldset { margin: 0; padding: 0; border: 0; }
+
+    .answer-form legend {
+      margin-bottom: 13px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 550;
+    }
+
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+    .option { position: relative; }
+
+    .option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .option label {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border: 1px solid #344137;
+      border-radius: 7px;
+      background: #1b251e;
+      color: #d7dfd7;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.45;
+      transition: background .18s, border-color .18s, transform .18s;
+    }
+
+    .option label:hover { transform: translateY(-1px); border-color: #70816e; }
+
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid #738077;
+      border-radius: 50%;
+    }
+
+    .radio-dot::after {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: transparent;
+      content: "";
+    }
+
+    .option input:checked + label {
+      border-color: #91b46e;
+      background: #243226;
+      color: #f2f7ef;
+    }
+
+    .option input:checked + label .radio-dot { border-color: var(--green); }
+    .option input:checked + label .radio-dot::after { background: var(--green); }
+    .option input:focus-visible + label { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    .error-message {
+      min-height: 18px;
+      margin: 9px 0 0;
+      color: #ffaaa1;
+      font-size: 11px;
+    }
+
+    .question-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 25px;
+      padding-top: 21px;
+      border-top: 1px solid var(--line);
+    }
+
+    .privacy-note { max-width: 390px; margin: 0; color: #89968c; font-size: 10px; line-height: 1.6; }
+
+    .controls { display: flex; gap: 9px; }
+
+    .button {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: var(--green);
+      color: var(--green-dark);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background .18s, transform .18s;
+    }
+
+    .button:hover { transform: translateY(-1px); background: #a8d45f; }
+
+    .button-secondary {
+      border-color: #455349;
+      background: transparent;
+      color: #d4ddd4;
+    }
+
+    .button-secondary:hover { background: #253128; }
+    .button:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+
+    .result-card { padding: clamp(25px, 5vw, 48px); }
+    .result-card[hidden], #question-screen[hidden] { display: none; }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .result-top h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 560;
+      letter-spacing: -.05em;
+    }
+
+    .score-panel {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin: 25px 0;
+    }
+
+    .score {
+      font-size: 48px;
+      font-weight: 650;
+      letter-spacing: -.07em;
+      line-height: 1;
+    }
+
+    .score small { color: #87958a; font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+
+    .status {
+      padding: 8px 11px;
+      border: 1px solid #623b35;
+      border-radius: 22px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .status.mid { border-color: #695633; background: var(--amber-bg); color: var(--amber); }
+    .status.good { border-color: #46623a; background: #243322; color: var(--green); }
+
+    .score-description, .method-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .priorities-title { margin: 28px 0 11px; font-size: 15px; font-weight: 650; }
+
+    .priority-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+
+    .priority-item {
+      display: grid;
+      grid-template-columns: 29px 1fr;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid #344137;
+      border-radius: 7px;
+      background: #1b251e;
+    }
+
+    .priority-number {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #293a2c;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .priority-item h3 { margin: 1px 0 4px; font-size: 12px; font-weight: 650; }
+    .priority-item p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .all-set { color: #c6d9bb; font-size: 13px; line-height: 1.7; }
+
+    .method-note { margin-top: 20px; font-size: 10px; }
+
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+
+    .source {
+      margin: 20px 0 0;
+      color: #8d9a90;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .source a { color: #b7d893; text-decoration: underline; text-underline-offset: 3px; }
+
+    footer {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      border-top: 1px solid var(--line);
+      color: #8d9a90;
+      font-size: 10px;
+    }
+
+    @media (max-width: 650px) {
+      .wrap { width: min(100% - 36px, 520px); }
+      .topbar { height: 67px; }
+      main { padding: 34px 0 42px; }
+      .intro-row { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 21px; }
+      .duration { font-size: 10px; }
+      .question-card { padding: 23px 20px; }
+      .question-heading-row { gap: 12px; }
+      .question-heading { font-size: 24px; }
+      .help-toggle { width: 32px; height: 32px; }
+      .answer-form { margin-top: 23px; }
+      .options { grid-template-columns: 1fr; gap: 8px; }
+      .option label { min-height: 51px; }
+      .question-footer { align-items: stretch; flex-direction: column; }
+      .privacy-note { max-width: unset; }
+      .controls { justify-content: space-between; }
+      .controls .button { flex: 1; }
+      .result-top { align-items: flex-start; flex-direction: column; }
+      footer { padding-block: 14px; align-items: flex-start; flex-direction: column; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="index.html" aria-label="Repère, accueil">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 13.8 8.1 9.7l2.7 2.7L16 7.2M11.8 7.2H16v4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      repère<span aria-hidden="true">.</span>
+    </a>
+    <a class="back-home" href="index.html">← Retour à l’accueil</a>
+  </header>
+
+  <main class="wrap">
+    <div class="intro-row">
+      <div>
+        <p class="eyebrow">Auto-évaluation cyber</p>
+        <h1>Faisons le point, ensemble.</h1>
+      </div>
+      <span class="duration">13 questions · environ 5 minutes</span>
+    </div>
+
+    <section id="question-screen" aria-live="polite">
+      <div class="progress-block">
+        <div class="progress-meta">
+          <span id="question-count">Question 1 sur 13</span>
+          <span id="progress-percent">8 %</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progression du questionnaire" aria-valuemin="0" aria-valuemax="13" aria-valuenow="1">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <article class="question-card">
+        <p class="question-index" id="question-reference"></p>
+        <div class="question-heading-row">
+          <h2 class="question-heading" id="question-title" tabindex="-1"></h2>
+          <button class="help-toggle" id="help-toggle" type="button" aria-expanded="false" aria-controls="help-panel" aria-label="Afficher l’aide sur cette question">?</button>
+        </div>
+        <aside class="help-panel" id="help-panel" hidden>
+          <p><strong>Pourquoi cette question ?</strong> <span id="help-why"></span></p>
+          <p><strong>Comment répondre ?</strong> <span id="help-how"></span></p>
+        </aside>
+        <form class="answer-form" id="answer-form">
+          <fieldset>
+            <legend>Choisissez la réponse qui correspond le mieux à votre situation.</legend>
+            <div class="options" id="answer-options"></div>
+          </fieldset>
+          <p class="error-message" id="answer-error" role="alert"></p>
+          <div class="question-footer">
+            <p class="privacy-note">Vos réponses sont utilisées uniquement dans cette page pour calculer un résultat indicatif. Elles ne sont ni enregistrées ni envoyées.</p>
+            <div class="controls">
+              <button class="button button-secondary" id="previous-button" type="button">Précédent</button>
+              <button class="button" id="next-button" type="submit">Question suivante <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section class="result-card" id="result-screen" aria-labelledby="result-title" hidden>
+      <div class="result-top">
+        <div>
+          <p class="eyebrow">Votre synthèse</p>
+          <h2 id="result-title" tabindex="-1">Votre repère cyber</h2>
+        </div>
+        <a class="back-home" href="index.html">Retour à l’accueil ↗</a>
+      </div>
+      <div class="score-panel">
+        <div class="score" id="result-score"></div>
+        <span class="status" id="result-status"></span>
+      </div>
+      <p class="score-description" id="score-description"></p>
+      <h3 class="priorities-title" id="priorities-title">Vos priorités pour avancer</h3>
+      <ol class="priority-list" id="priority-list"></ol>
+      <p class="method-note">Score indicatif calculé à partir de vos réponses : « Oui » = 2 points, « En partie » = 1 point, « Non » ou « Je ne sais pas » = 0 point. Ce résultat est une auto-évaluation, pas un audit ni une notation officielle de l’ANSSI.</p>
+      <div class="result-actions">
+        <button class="button" id="restart-button" type="button">Recommencer</button>
+        <a class="button button-secondary" href="index.html">Retour à l’accueil</a>
+      </div>
+      <p class="source">Questionnaire inspiré du guide ANSSI <a href="https://messervices.cyber.gouv.fr/documents-guides/20241212_np_anssi_guide_tpe-pme_v2.pdf" target="_blank" rel="noopener noreferrer">« La cybersécurité pour les TPE/PME en 13 questions »</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Repère · Auto-évaluation pour les TPE/PME</span>
+    <span>Un point de départ, pas un audit de sécurité.</span>
+  </footer>
+
+  <script>
+    const questions = [
+      {
+        title: "Connaissez-vous les équipements, logiciels, données et accès essentiels à votre activité ?",
+        why: "Un inventaire aide à savoir quoi protéger et à repérer les éléments dont dépend votre activité.",
+        how: "Pensez aux ordinateurs, téléphones, logiciels, données métier, comptes utilisateurs, prestataires et accès à distance. Répondez « Oui » si cet inventaire existe et est revu régulièrement.",
+        action: "Dressez la liste de vos équipements, logiciels, données importantes, comptes et accès, puis revoyez-la au moins une fois par an."
+      },
+      {
+        title: "Réalisez-vous des sauvegardes régulières de vos données essentielles ?",
+        why: "Des sauvegardes récentes et restaurables peuvent accélérer la reprise après une panne, une erreur ou une attaque par rançongiciel.",
+        how: "Tenez compte de la fréquence des copies, de la présence d’au moins une copie déconnectée ou hors ligne, et de tests de restauration. La règle 3-2-1 est une piste : 3 copies, 2 supports différents, dont 1 hors ligne.",
+        action: "Définissez une fréquence adaptée à votre activité, conservez une copie hors ligne et testez régulièrement la restauration."
+      },
+      {
+        title: "Appliquez-vous rapidement les mises à jour de sécurité ?",
+        why: "Les correctifs réduisent l’exposition aux vulnérabilités connues dans les systèmes et logiciels.",
+        how: "Pensez aux ordinateurs, téléphones, applications, équipements réseau et services accessibles par Internet. Répondez « Oui » si les mises à jour sont suivies et appliquées rapidement, idéalement automatiquement.",
+        action: "Activez les mises à jour automatiques et remplacez les équipements ou logiciels qui ne sont plus maintenus."
+      },
+      {
+        title: "Vos ordinateurs et serveurs sont-ils protégés par un antivirus à jour ?",
+        why: "Une protection active et à jour contribue à détecter des programmes malveillants connus.",
+        how: "Vérifiez que la protection est activée sur les équipements concernés et que le logiciel ainsi que ses bases de détection se mettent à jour automatiquement.",
+        action: "Déployez une protection antivirus sur les équipements concernés et vérifiez ses mises à jour automatiques."
+      },
+      {
+        title: "Utilisez-vous des mots de passe robustes et uniques, et le MFA lorsqu’il est disponible ?",
+        why: "Des mots de passe réutilisés ou faciles à deviner augmentent le risque d’accès non autorisé. L’authentification multifacteur ajoute une vérification.",
+        how: "Pensez aux comptes professionnels, en particulier la messagerie, les services cloud et les comptes d’administration. Répondez « Oui » si les mots de passe sont uniques et protégés et si le MFA est activé lorsqu’il est proposé.",
+        action: "Activez le MFA sur les services importants, utilisez des mots de passe uniques et envisagez un gestionnaire de mots de passe."
+      },
+      {
+        title: "Le pare-feu est-il activé sur vos équipements et configuré pour limiter les connexions inutiles ?",
+        why: "Un pare-feu bien configuré aide à bloquer les connexions qui ne sont pas nécessaires.",
+        how: "Vérifiez le pare-feu intégré aux ordinateurs et, si vous avez un réseau d’entreprise, la protection de la connexion Internet. Pour les règles avancées, faites-vous accompagner par un professionnel.",
+        action: "Vérifiez que les pare-feu locaux sont activés et demandez à votre prestataire de contrôler les règles réseau."
+      },
+      {
+        title: "Votre messagerie professionnelle est-elle protégée et vos équipes savent-elles repérer un message suspect ?",
+        why: "Les courriels peuvent contenir des pièces jointes malveillantes, des liens frauduleux ou des demandes de paiement trompeuses.",
+        how: "Pensez aux filtres anti-spam et anti-hameçonnage, aux protections activées par votre fournisseur et aux réflexes de vérification des expéditeurs et liens. Les messages professionnels ne devraient pas être redirigés vers une boîte personnelle.",
+        action: "Activez les protections anti-spam et anti-hameçonnage disponibles et rappelez de vérifier les demandes inhabituelles par un autre canal."
+      },
+      {
+        title: "Séparez-vous les usages courants des accès d’administration et les usages professionnels des usages personnels ?",
+        why: "Limiter les privilèges et séparer les usages réduit les conséquences possibles d’une erreur ou d’un logiciel malveillant.",
+        how: "Pensez à des comptes individuels sans droits administrateur pour le travail quotidien, à des comptes d’administration distincts, à la révocation des accès des personnes parties et à la séparation des usages professionnels et personnels.",
+        action: "Utilisez des comptes standards au quotidien, réservez les comptes administrateurs aux tâches dédiées et retirez les accès devenus inutiles."
+      },
+      {
+        title: "Les équipements et accès utilisés en déplacement ou en télétravail sont-ils sécurisés ?",
+        why: "Le travail hors des locaux expose à des risques de perte ou de vol d’équipement, d’observation et de connexions non fiables.",
+        how: "Pensez au verrouillage automatique, au chiffrement, à la discrétion sur les lieux publics et à une connexion distante sécurisée (VPN si votre organisation en dispose).",
+        action: "Verrouillez et chiffrez les appareils mobiles, évitez les réseaux publics non fiables et protégez les accès à distance."
+      },
+      {
+        title: "Informez-vous régulièrement vos équipes des risques cyber et des bons réflexes ?",
+        why: "Une information régulière aide chacun à reconnaître les menaces et à signaler rapidement les incidents.",
+        how: "Cela peut prendre la forme de rappels courts, d’une charte informatique remise aux nouveaux arrivants ou d’une procédure pour signaler un incident. Une petite équipe peut aussi suivre les alertes et conseils officiels.",
+        action: "Diffusez régulièrement des conseils pratiques et expliquez clairement comment signaler un incident sans attendre."
+      },
+      {
+        title: "Avez-vous vérifié que votre assurance couvre les risques cyber importants pour votre entreprise ?",
+        why: "Les garanties et exclusions varient d’un contrat à l’autre ; il est utile de vérifier les risques réellement couverts.",
+        how: "Relisez vos contrats avec votre assureur ou courtier. Vérifiez notamment les conditions d’assistance juridique, de pertes d’exploitation et d’accompagnement technique après incident.",
+        action: "Demandez à votre assureur ou courtier de confirmer par écrit les garanties cyber et leurs principales exclusions."
+      },
+      {
+        title: "Votre entreprise sait-elle comment réagir en cas de cyberattaque ?",
+        why: "Des décisions préparées à l’avance peuvent limiter les dommages et aider à reprendre l’activité.",
+        how: "Vérifiez que les personnes à contacter sont identifiées et que vos équipes savent signaler un incident. Un plan simple peut prévoir l’isolement des équipements touchés, la préservation des preuves et le recours à un spécialiste.",
+        action: "Préparez une liste de contacts et une procédure de signalement ; en cas d’incident, faites-vous assister et ne modifiez pas les équipements touchés."
+      },
+      {
+        title: "Avant de choisir un service cloud, vérifiez-vous qu’il répond à vos besoins et que ses protections sont bien configurées ?",
+        why: "Un service cloud peut apporter des fonctions de sécurité, mais celles-ci doivent correspondre à vos besoins et être activées correctement.",
+        how: "Pensez aux accès, au MFA, aux sauvegardes, aux alertes de connexion inhabituelle, au chiffrement des échanges et à l’emplacement des données. Si vous n’utilisez pas de cloud, répondez selon votre processus de choix avant toute adoption.",
+        action: "Avant toute adoption, comparez les protections, vérifiez les réglages de sécurité et faites-vous accompagner si les données sont sensibles."
+      }
+    ];
+
+    const choices = [
+      { value: 2, label: "Oui, c’est en place" },
+      { value: 1, label: "En partie / pas partout" },
+      { value: 0, label: "Non" },
+      { value: 0, label: "Je ne sais pas" }
+    ];
+
+    let currentIndex = 0;
+    const answers = Array(questions.length).fill(null);
+
+    const questionScreen = document.querySelector("#question-screen");
+    const resultScreen = document.querySelector("#result-screen");
+    const questionCount = document.querySelector("#question-count");
+    const progressPercent = document.querySelector("#progress-percent");
+    const progressTrack = document.querySelector(".progress-track");
+    const progressFill = document.querySelector("#progress-fill");
+    const questionReference = document.querySelector("#question-reference");
+    const questionTitle = document.querySelector("#question-title");
+    const answerOptions = document.querySelector("#answer-options");
+    const answerError = document.querySelector("#answer-error");
+    const previousButton = document.querySelector("#previous-button");
+    const nextButton = document.querySelector("#next-button");
+    const helpToggle = document.querySelector("#help-toggle");
+    const helpPanel = document.querySelector("#help-panel");
+
+    function renderQuestion() {
+      const question = questions[currentIndex];
+      const progress = Math.round(((currentIndex + 1) / questions.length) * 100);
+      questionCount.textContent = `Question ${currentIndex + 1} sur ${questions.length}`;
+      progressPercent.textContent = `${progress} %`;
+      progressTrack.setAttribute("aria-valuenow", String(currentIndex + 1));
+      progressFill.style.width = `${progress}%`;
+      questionReference.textContent = `Guide ANSSI · question ${String(currentIndex + 1).padStart(2, "0")}`;
+      questionTitle.textContent = question.title;
+      document.querySelector("#help-why").textContent = question.why;
+      document.querySelector("#help-how").textContent = question.how;
+      answerError.textContent = "";
+      helpPanel.hidden = true;
+      helpToggle.setAttribute("aria-expanded", "false");
+      helpToggle.setAttribute("aria-label", "Afficher l’aide sur cette question");
+      previousButton.disabled = currentIndex === 0;
+      nextButton.innerHTML = currentIndex === questions.length - 1
+        ? "Voir mon résultat <span aria-hidden=\"true\">→</span>"
+        : "Question suivante <span aria-hidden=\"true\">→</span>";
+
+      answerOptions.replaceChildren();
+      choices.forEach((choice, choiceIndex) => {
+        const id = `answer-${currentIndex}-${choiceIndex}`;
+        const wrapper = document.createElement("div");
+        wrapper.className = "option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "answer";
+        input.id = id;
+        input.value = String(choice.value);
+        input.checked = answers[currentIndex] === choiceIndex;
+        input.addEventListener("change", () => {
+          answers[currentIndex] = choiceIndex;
+          answerError.textContent = "";
+        });
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        const dot = document.createElement("span");
+        dot.className = "radio-dot";
+        dot.setAttribute("aria-hidden", "true");
+        const text = document.createElement("span");
+        text.textContent = choice.label;
+        label.append(dot, text);
+        wrapper.append(input, label);
+        answerOptions.append(wrapper);
+      });
+    }
+
+    function showResults() {
+      const earned = answers.reduce((sum, choiceIndex) => sum + choices[choiceIndex].value, 0);
+      const score = Math.round((earned / (questions.length * 2)) * 100);
+      const status = document.querySelector("#result-status");
+      document.querySelector("#result-score").innerHTML = `${score}<small>/100</small>`;
+
+      if (score < 50) {
+        status.textContent = "À risque";
+        status.className = "status";
+        document.querySelector("#score-description").textContent = "Plusieurs protections essentielles semblent absentes ou restent à vérifier. Commencez par les priorités ci-dessous, puis réévaluez votre situation.";
+      } else if (score < 80) {
+        status.textContent = "À renforcer";
+        status.className = "status mid";
+        document.querySelector("#score-description").textContent = "Des pratiques sont en place, mais certains points méritent d’être renforcés ou vérifiés pour mieux protéger l’activité.";
+      } else {
+        status.textContent = "En bonne voie";
+        status.className = "status good";
+        document.querySelector("#score-description").textContent = "Vos réponses indiquent une bonne couverture des pratiques abordées. Continuez à les vérifier et à les adapter à l’évolution de votre activité.";
+      }
+
+      const priorityList = document.querySelector("#priority-list");
+      priorityList.replaceChildren();
+      const gaps = answers
+        .map((choiceIndex, index) => ({ value: choices[choiceIndex].value, index }))
+        .filter((answer) => answer.value < 2)
+        .sort((a, b) => a.value - b.value || a.index - b.index)
+        .slice(0, 3);
+
+      if (gaps.length === 0) {
+        const item = document.createElement("li");
+        item.className = "all-set";
+        item.textContent = "Toutes les pratiques évaluées sont déclarées en place. Vérifiez-les régulièrement, testez vos sauvegardes et gardez vos procédures à jour.";
+        priorityList.append(item);
+        document.querySelector("#priorities-title").textContent = "À maintenir";
+      } else {
+        document.querySelector("#priorities-title").textContent = "Vos priorités pour avancer";
+        gaps.forEach(({ index }, priorityIndex) => {
+          const item = document.createElement("li");
+          item.className = "priority-item";
+          const number = document.createElement("span");
+          number.className = "priority-number";
+          number.textContent = String(priorityIndex + 1).padStart(2, "0");
+          const content = document.createElement("div");
+          const title = document.createElement("h3");
+          title.textContent = questions[index].title;
+          const description = document.createElement("p");
+          description.textContent = questions[index].action;
+          content.append(title, description);
+          item.append(number, content);
+          priorityList.append(item);
+        });
+      }
+
+      questionScreen.hidden = true;
+      resultScreen.hidden = false;
+      document.querySelector("#result-title").focus();
+    }
+
+    document.querySelector("#answer-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (answers[currentIndex] === null) {
+        answerError.textContent = "Choisissez une réponse pour continuer.";
+        return;
+      }
+      if (currentIndex === questions.length - 1) {
+        showResults();
+        return;
+      }
+      currentIndex += 1;
+      renderQuestion();
+      questionTitle.focus();
+    });
+
+    previousButton.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderQuestion();
+        questionTitle.focus();
+      }
+    });
+
+    helpToggle.addEventListener("click", () => {
+      const expanded = helpToggle.getAttribute("aria-expanded") === "true";
+      helpToggle.setAttribute("aria-expanded", String(!expanded));
+      helpToggle.setAttribute("aria-label", expanded ? "Afficher l’aide sur cette question" : "Masquer l’aide sur cette question");
+      helpPanel.hidden = expanded;
+    });
+
+    document.querySelector("#restart-button").addEventListener("click", () => {
+      answers.fill(null);
+      currentIndex = 0;
+      resultScreen.hidden = true;
+      questionScreen.hidden = false;
+      renderQuestion();
+      questionTitle.focus();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
